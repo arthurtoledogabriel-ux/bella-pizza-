@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizzaria Bella Massa - Cardápio Digital</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary: #d32f2f;
+      --secondary: #f9a825;
+      --dark: #3e2723;
+      --light: #fff8e1;
+      --gray: #6d4c41;
+      --white: #ffffff;
+    }
+    
+    html { scroll-behavior: smooth; }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, var(--primary), #b71c1c);
+      color: white;
+      padding: 1rem 5%;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .logo span { font-size: 2rem; }
+    
+    nav ul {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.3s;
+    }
+    
+    nav a:hover { opacity: 0.8; }
+    
+    .menu-toggle { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+    
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, rgba(211,47,47,0.9), rgba(183,28,28,0.9)),
+                  url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%23d32f2f" width="1200" height="600"/></svg>');
+      background-size: cover;
+      color: white;
+      text-align: center;
+      padding: 5rem 5%;
+      position: relative;
+    }
+    
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      margin-bottom: 1rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .hero p {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      opacity: 0.95;
+    }
+    
+    .hero-info {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+    
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+    }
+    
+    .info-item span { font-size: 1.5rem; }
+    
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #25d366;
+      color: white;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+      transition: all 0.3s;
+      box-shadow: 0 8px 25px rgba(37,211,102,0.4);
+    }
+    
+    .btn-whatsapp:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(37,211,102,0.6);
+    }
+    
+    /* CARDÁPIO */
+    .menu-section {
+      padding: 4rem 5%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .section-title {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    
+    .section-title h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .section-title p {
+      color: var(--gray);
+      font-size: 1.1rem;
+    }
+    
+    /* CATEGORIAS */
+    .categories {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+    
+    .category-btn {
+      padding: 0.8rem 1.5rem;
+      background: white;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      font-size: 1rem;
+    }
+    
+    .category-btn:hover,
+    .category-btn.active {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(211,47,47,0.3);
+    }
+    
+    /* GRID DE PIZZAS */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+    
+    .menu-item {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+      transition: all 0.4s;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .menu-item:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    
+    .item-image {
+      height: 200px;
+      background: linear-gradient(135deg, var(--secondary), #ff8f00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      position: relative;
+    }
+    
+    .item-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--primary);
+      color: white;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    
+    .item-content {
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 0.8rem;
+    }
+    
+    .item-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    
+    .item-price {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    
+    .item-description {
+      color: var(--gray);
+      font-size: 0.95rem;
+      margin-bottom: 1.2rem;
+      flex: 1;
+    }
+    
+    .item-sizes {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .size-tag {
+      background: var(--light);
+      padding: 0.3rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.85rem;
+      color: var(--gray);
+      font-weight: 500;
+    }
+    
+    .btn-order {
+      background: #25d366;
+      color: white;
+      border: none;
+      padding: 0.8rem;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 1rem;
+    }
+    
+    .btn-order:hover {
+      background: #20ba5a;
+      transform: scale(1.02);
+    }
+    
+    /* INFO SECTION */
+    .info-section {
+      background: white;
+      padding: 4rem 5%;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .info-card {
+      text-align: center;
+      padding: 2rem;
+    }
+    
+    .info-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    
+    .info-card h3 {
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+      font-size: 1.3rem;
+    }
+    
+    .info-card p {
+      color: var(--gray);
+      line-height: 1.8;
+    }
+    
+    /* FOOTER */
+    footer {
+      background: var(--dark);
+      color: white;
+      text-align: center;
+      padding: 2rem 5%;
+    }
+    
+    footer p { margin-bottom: 0.5rem; }
+    
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+    
+    .social-links a {
+      color: white;
+      font-size: 1.5rem;
+      transition: opacity 0.3s;
+    }
+    
+    .social-links a:hover { opacity: 0.7; }
+    
+    /* RESPONSIVO */
+    @media (max-width: 768px) {
+      nav ul {
+        position: fixed;
+        top: 70px;
+        right: -100%;
+        flex-direction: column;
+        background: var(--primary);
+        width: 70%;
+        height: 100vh;
+        padding: 2rem;
+        transition: right 0.3s;
+      }
+      nav ul.active { right: 0; }
+      .menu-toggle { display: block; }
+      .hero-info { gap: 1.5rem; }
+      .menu-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <span>🍕</span> Bella Massa
+      </div>
+      <nav>
+        <ul id="navMenu">
+          <li><a href="#cardapio">Cardápio</a></li>
+          <li><a href="#info">Informações</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </nav>
+      <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>🍕 As Melhores Pizzas da Cidade!</h1>
+    <p>Massa artesanal, ingredientes frescos e sabor incomparável</p>
+    <a href="https://wa.me/5541984857804?text=Olá! Gostaria de fazer um pedido" class="btn-whatsapp">
+      📱 Pedir pelo WhatsApp
+    </a>
+    <div class="hero-info">
+      <div class="info-item">
+        <span>🕐</span>
+        <div>
+          <strong>Horário</strong><br>
+          Ter-Dom: 18h às 23h
+        </div>
+      </div>
+      <div class="info-item">
+        <span>🛵</span>
+        <div>
+          <strong>Delivery</strong><br>
+          Grátis acima de R$ 60
+        </div>
+      </div>
+      <div class="info-item">
+        <span>💳</span>
+        <div>
+          <strong>Pagamento</strong><br>
+          Cartão, Pix e Dinheiro
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="menu-section" id="cardapio">
+    <div class="section-title">
+      <h2>Nosso Cardápio</h2>
+      <p>Escolha sua pizza favorita e faça seu pedido!</p>
+    </div>
+
+    <div class="categories">
+      <button class="category-btn active" onclick="filterCategory('all')">Todas</button>
+      <button class="category-btn" onclick="filterCategory('tradicionais')">Tradicionais</button>
+      <button class="category-btn" onclick="filterCategory('especiais')">Especiais</button>
+      <button class="category-btn" onclick="filterCategory('doces')">Doces</button>
+      <button class="category-btn" onclick="filterCategory('bebidas')">Bebidas</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+      <!-- PIZZAS TRADICIONAIS -->
+      <div class="menu-item" data-category="tradicionais">
+        <div class="item-image">
+          🍕
+          <span class="item-badge">Popular</span>
+        </div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Margherita</h3>
+            <div class="item-price">R$ 45</div>
+          </div>
+          <p class="item-description">Molho de tomate, mussarela de búfala, tomate fresco e manjericão</p>
+          <div class="item-sizes">
+            <span class="size-tag">P: R$ 35</span>
+            <span class="size-tag">M: R$ 45</span>
+            <span class="size-tag">G: R$ 55</span>
+          </div>
+          <button class="btn-order" onclick="orderItem('Margherita')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-category="tradicionais">
+        <div class="item-image">🍕</div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Calabresa</h3>
+            <div class="item-price">R$ 42</div>
+          </div>
+          <p class="item-description">Molho de tomate, mussarela, calabresa fatiada e cebola</p>
+          <div class="item-sizes">
+            <span class="size-tag">P: R$ 32</span>
+            <span class="size-tag">M: R$ 42</span>
+            <span class="size-tag">G: R$ 52</span>
+          </div>
+          <button class="btn-order" onclick="orderItem('Calabresa')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-category="tradicionais">
+        <div class="item-image">🍕</div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Portuguesa</h3>
+            <div class="item-price">R$ 48</div>
+          </div>
+          <p class="item-description">Mussarela, presunto, ovos, cebola, azeitona, ervilha e pimentão</p>
+          <div class="item-sizes">
+            <span class="size-tag">P: R$ 38</span>
+            <span class="size-tag">M: R$ 48</span>
+            <span class="size-tag">G: R$ 58</span>
+          </div>
+          <button class="btn-order" onclick="orderItem('Portuguesa')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-category="tradicionais">
+        <div class="item-image">🍕</div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Quatro Queijos</h3>
+            <div class="item-price">R$ 50</div>
+          </div>
+          <p class="item-description">Mussarela, provolone, parmesão e gorgonzola</p>
+          <div class="item-sizes">
+            <span class="size-tag">P: R$ 40</span>
+            <span class="size-tag">M: R$ 50</span>
+            <span class="size-tag">G: R$ 60</span>
+          </div>
+          <button class="btn-order" onclick="orderItem('Quatro Queijos')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <!-- PIZZAS ESPECIAIS -->
+      <div class="menu-item" data-category="especiais">
+        <div class="item-image">
+          🍕
+          <span class="item-badge">Chef</span>
+        </div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Pepperoni</h3>
+            <div class="item-price">R$ 55</div>
+          </div>
+          <p class="item-description">Molho de tomate, mussarela, pepperoni importado e orégano</p>
+          <div class="item-sizes">
+            <span class="size-tag">P: R$ 45</span>
+            <span class="size-tag">M: R$ 55</span>
+            <span class="size-tag">G: R$ 65</span>
+          </div>
+          <button class="btn-order" onclick="orderItem('Pepperoni')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-category="especiais">
+        <div class="item-image">🍕</div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Frango com Catupiry</h3>
+            <div class="item-price">R$ 52</div>
+          </div>
+          <p class="item-description">Molho de tomate, frango desfiado, catupiry original e milho</p>
+          <div class="item-sizes">
+            <span class="size-tag">P: R$ 42</span>
+            <span class="size-tag">M: R$ 52</span>
+            <span class="size-tag">G: R$ 62</span>
+          </div>
+          <button class="btn-order" onclick="orderItem('Frango com Catupiry')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-category="especiais">
+        <div class="item-image">🍕</div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Napolitana</h3>
+            <div class="item-price">R$ 48</div>
+          </div>
+          <p class="item-description">Molho de tomate, mussarela, tomate, parmesão e manjericão fresco</p>
+          <div class="item-sizes">
+            <span class="size-tag">P: R$ 38</span>
+            <span class="size-tag">M: R$ 48</span>
+            <span class="size-tag">G: R$ 58</span>
+          </div>
+          <button class="btn-order" onclick="orderItem('Napolitana')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <!-- PIZZAS DOCES -->
+      <div class="menu-item" data-category="doces">
+        <div class="item-image">🍫</div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Chocolate com Morango</h3>
+            <div class="item-price">R$ 48</div>
+          </div>
+          <p class="item-description">Chocolate ao leite, morangos frescos e leite condensado</p>
+          <div class="item-sizes">
+            <span class="size-tag">P: R$ 38</span>
+            <span class="size-tag">M: R$ 48</span>
+            <span class="size-tag">G: R$ 58</span>
+          </div>
+          <button class="btn-order" onclick="orderItem('Chocolate com Morango')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-category="doces">
+        <div class="item-image">🍌</div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Banana com Canela</h3>
+            <div class="item-price">R$ 42</div>
+          </div>
+          <p class="item-description">Banana, açúcar, canela e leite condensado</p>
+          <div class="item-sizes">
+            <span class="size-tag">P: R$ 32</span>
+            <span class="size-tag">M: R$ 42</span>
+            <span class="size-tag">G: R$ 52</span>
+          </div>
+          <button class="btn-order" onclick="orderItem('Banana com Canela')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <!-- BEBIDAS -->
+      <div class="menu-item" data-category="bebidas">
+        <div class="item-image">🥤</div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Coca-Cola 2L</h3>
+            <div class="item-price">R$ 12</div>
+          </div>
+          <p class="item-description">Refrigerante Coca-Cola garrafa 2 litros</p>
+          <button class="btn-order" onclick="orderItem('Coca-Cola 2L')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-category="bebidas">
+        <div class="item-image">🍺</div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Cerveja Long Neck</h3>
+            <div class="item-price">R$ 8</div>
+          </div>
+          <p class="item-description">Cerveja importada 355ml - Heineken, Corona ou Stella</p>
+          <button class="btn-order" onclick="orderItem('Cerveja Long Neck')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-category="bebidas">
+        <div class="item-image">💧</div>
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-name">Água Mineral</h3>
+            <div class="item-price">R$ 5</div>
+          </div>
+          <p class="item-description">Água mineral sem gás 500ml</p>
+          <button class="btn-order" onclick="orderItem('Água Mineral')">
+            📱 Pedir pelo WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="info-section" id="info">
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-icon">🕐</div>
+        <h3>Horário de Funcionamento</h3>
+        <p>
+          <strong>Terça a Quinta:</strong> 18h às 23h<br>
+          <strong>Sexta e Sábado:</strong> 18h às 00h<br>
+          <strong>Domingo:</strong> 18h às 23h<br>
+          <strong>Segunda:</strong> Fechado
+        </p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🛵</div>
+        <h3>Delivery</h3>
+        <p>
+          <strong>Taxa:</strong> R$ 5,00<br>
+          <strong>Grátis:</strong> Acima de R$ 60<br>
+          <strong>Tempo médio:</strong> 40-60 min<br>
+          <strong>Área:</strong> Até 10km
+        </p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">💳</div>
+        <h3>Formas de Pagamento</h3>
+        <p>
+          <strong>Cartões:</strong> Crédito e Débito<br>
+          <strong>Pix:</strong> Chave CPF/CNPJ<br>
+          <strong>Dinheiro:</strong> Com troco<br>
+          <strong>Vale:</strong> Alimentação/Refeição
+        </p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">📍</div>
+        <h3>Localização</h3>
+        <p>
+          Rua Xâmbre, 118<br>
+          Araucária - PR<br>
+          CEP: 83701-590
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contato">
+    <p><strong>🍕 Pizzaria Bella Massa</strong></p>
+    <p>📞 (41) 98485-7804 | 📧 contato@bellamassa.com.br</p>
+    <p>📍 Rua Xâmbre, 118 - Araucária/PR - CEP: 83701-590</p>
+    <div class="social-links">
+      <a href="#" title="Instagram">📷</a>
+      <a href="#" title="Facebook">📘</a>
+      <a href="https://wa.me/5541984857804" title="WhatsApp">💬</a>
+    </div>
+    <p style="margin-top: 1rem; opacity: 0.7;">© 2026 Pizzaria Bella Massa. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    // Menu mobile
+    function toggleMenu() {
+      document.getElementById('navMenu').classList.toggle('active');
+    }
+    
+    // Fechar menu ao clicar em link
+    document.querySelectorAll('nav a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('navMenu').classList.remove('active');
+      });
+    });
+    
+    // Filtrar categorias
+    function filterCategory(category) {
+      const items = document.querySelectorAll('.menu-item');
+      const buttons = document.querySelectorAll('.category-btn');
+      
+      // Atualizar botão ativo
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      // Filtrar itens
+      items.forEach(item => {
+        if (category === 'all' || item.dataset.category === category) {
+          item.style.display = 'flex';
+          item.style.animation = 'fadeIn 0.5s';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+    
+    // Pedir item pelo WhatsApp
+    function orderItem(itemName) {
+      const phone = '5541984857804';
+      const message = `Olá! Gostaria de pedir: ${itemName}`;
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+    }
+    
+    // Animação fadeIn
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
